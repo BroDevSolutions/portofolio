@@ -48,7 +48,13 @@ particlesJS("particles-js", {
     },
     modes: {
       grab: { distance: 400, line_linked: { opacity: 1 } },
-      bubble: { distance: 400, size: 40, duration: 2, opacity: 8, speed: 3 },
+      bubble: {
+        distance: 400,
+        size: 40,
+        duration: 2,
+        opacity: 8,
+        speed: 3,
+      },
       repulse: { distance: 200 },
       push: { particles_nb: 4 },
       remove: { particles_nb: 2 },
@@ -84,12 +90,30 @@ window.addEventListener("scroll", () => {
   });
 });
 
-// Mobile Menu Toggle
+// Mobile Menu Toggle (Improved)
 const navbarToggler = document.getElementById("navbar-toggler");
 const navbarNav = document.getElementById("navbar-nav");
-navbarToggler.addEventListener("click", () =>
-  navbarNav.classList.toggle("active")
-);
+navbarToggler.addEventListener("click", () => {
+  navbarNav.classList.toggle("active");
+  navbarToggler.classList.toggle("active");
+});
+
+// Close mobile menu when a link is clicked
+document.querySelectorAll(".nav-link").forEach((link) => {
+  link.addEventListener("click", () => {
+    navbarNav.classList.remove("active");
+    navbarToggler.classList.remove("active");
+  });
+});
+
+// Parallax Effect for Hero Image
+const heroImage = document.getElementById("hero-image");
+window.addEventListener("scroll", () => {
+  const scrolled = window.pageYOffset;
+  const parallax = heroImage.offsetTop;
+  const speed = 0.5;
+  heroImage.style.transform = `translateY(${(scrolled - parallax) * speed}px)`;
+});
 
 // Fun Facts Counter
 const counters = document.querySelectorAll(".counter");
@@ -138,6 +162,49 @@ const skillsObserver = new IntersectionObserver(
   { threshold: 0.5 }
 );
 skillsObserver.observe(skillsSection);
+
+// Staggered Animation for Grids
+const animateGrid = (gridSelector) => {
+  const grid = document.querySelector(gridSelector);
+  if (!grid) return;
+  const items = grid.querySelectorAll(".project-card, .blog-card");
+  items.forEach((item, index) => {
+    item.style.opacity = "0";
+    item.style.transform = "translateY(20px)";
+    item.style.transition = `all 0.5s ease ${index * 0.1}s`;
+    const gridObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = "1";
+            entry.target.style.transform = "translateY(0)";
+            gridObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    gridObserver.observe(item);
+  });
+};
+animateGrid(".project-grid");
+animateGrid(".blog-grid");
+
+// Custom Reveal on Scroll
+const reveals = document.querySelectorAll(
+  ".reveal, .reveal-left, .reveal-right"
+);
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-revealed");
+      }
+    });
+  },
+  { threshold: 0.1 }
+);
+reveals.forEach((element) => revealObserver.observe(element));
 
 // Scroll to Top
 const scrollTopBtn = document.getElementById("scroll-top");
